@@ -66,7 +66,7 @@ const STATUS_LABELS = {
   paid: 'تم التحويل',
 };
 
-const MAX_FILE_MB = 6;
+const MAX_FILE_MB = 15;
 const ALLOWED_TYPES = new Map([
   ['image/jpeg', '.jpg'],
   ['image/png', '.png'],

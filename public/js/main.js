@@ -13,8 +13,10 @@
   const stepperItems = Array.from(document.querySelectorAll('[data-step-indicator]'));
   const steps = Array.from(document.querySelectorAll('.form-step'));
 
-  const MAX_MB = 6;
-  const MAX_DIM = 1600;
+  const MAX_MB = 15;          // أقصى حجم مقبول للصورة الأصلية
+  const KEEP_ORIGINAL_MB = 5; // لحد الحجم ده بنرفع الصورة الأصلية زي ما هي
+  const MAX_DIM = 3000;       // أقصى بُعد للصورة بعد الضغط (لو احتاجنا نضغط)
+  const QUALITY = 0.92;
 
   /** الملفات الجاهزة للإرسال: { photo: File, idFront: File, ... } */
   const files = {};
@@ -235,7 +237,7 @@
     el.appendChild(remove);
   }
 
-  /** ضغط الصورة عبر Canvas لتقليل الحجم قبل الرفع */
+  /** ضغط احتياطي للصور الكبيرة فقط — الصور العادية بتترفع بجودتها الأصلية */
   function compressImage(file) {
     return new Promise((resolve) => {
       const url = URL.createObjectURL(file);
@@ -251,12 +253,13 @@
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, width, height);
 
         canvas.toBlob(
           (blob) => resolve(blob || file),
           'image/jpeg',
-          0.85
+          QUALITY
         );
       };
       img.onerror = () => {
@@ -282,6 +285,13 @@
     hideAlert();
     el.style.opacity = '0.5';
     try {
+      // الصور لحد 5 ميجا بتترفع زي ما هي من غير أي ضغط
+      if (file.size <= KEEP_ORIGINAL_MB * 1024 * 1024) {
+        const name = file.name || 'image.jpg';
+        setUpload(el, el.querySelector('.upload-title').textContent, file, name);
+        return;
+      }
+
       const blob = await compressImage(file);
       const name = (file.name || 'image').replace(/\.[^.]+$/, '') + '.jpg';
       setUpload(el, el.querySelector('.upload-title').textContent, blob, name);
