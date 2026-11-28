@@ -1,0 +1,29 @@
+# Render Blueprint — نشر تلقائي على Render.com
+# ارفع المشروع على GitHub ثم من Render: New → Blueprint واختار الريبو
+
+services:
+  - type: web
+    name: tawtheeq
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20.20.2"
+      - key: REWARD
+        value: "750"
+      - key: PAYOUT_WINDOW
+        value: "48 ساعة"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_SECRET
+        generateValue: true
+      - key: WHATSAPP_NUMBER
+        sync: false

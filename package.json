@@ -1,0 +1,17 @@
+{
+  "name": "tawtheeq-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "منصة توثيق الهوية والملفات الشخصية — موقع كامل بواجهة عربية وسيرفر Node",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": ["توثيق", "verification", "arabic", "express"],
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  }
+}

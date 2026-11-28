@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تتبع الطلب — منصة توثيق</title>
+  <meta name="description" content="تابع حالة طلب التوثيق برقم الطلب ورقم الواتساب.">
+  <meta name="theme-color" content="#060a12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232fd3a5'/%3E%3Cpath d='M50 22l20 7v20c0 14-9 24-20 29-11-5-20-15-20-29V29l20-7z' fill='%2304140f'/%3E%3Cpath d='M40 50l7 7 14-15' stroke='%232fd3a5' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <a href="/" class="logo">
+        <span class="logo-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5.5-3.5 10-8 11-4.5-1-8-5.5-8-11V5l8-3z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>
+        </span>
+        <span>توثيق<small>منصة التوثيق المعتمد</small></span>
+      </a>
+      <nav class="nav">
+        <a href="/">الرئيسية</a>
+        <a href="/#apply">سجّل بياناتك</a>
+        <a href="/track">تتبع طلبك</a>
+      </nav>
+      <div class="header-cta">
+        <a href="/#apply" class="btn btn-primary btn-sm">سجّل بياناتك</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="badge"><span class="dot"></span> متابعة الطلبات</span>
+        <h1>تابع دورك وحالة طلبك</h1>
+        <p>اكتب رقم الطلب اللي ظهرلك بعد التسجيل، ورقم الواتساب اللي سجلت بيه، وشوف ترتيبك في الطابور.</p>
+      </div>
+    </section>
+
+    <section style="padding-top:26px">
+      <div class="container">
+        <div class="panel panel-narrow">
+          <form id="track-form" novalidate>
+            <div class="alert alert-error" id="track-alert" role="alert"></div>
+
+            <div class="field">
+              <label for="reference">رقم الطلب <span class="req">*</span></label>
+              <input class="input" id="reference" name="reference" type="text" placeholder="TW-XXXXXX" maxlength="20" style="direction:ltr;text-align:left;letter-spacing:2px" required>
+            </div>
+
+            <div class="field">
+              <label for="phone">رقم الواتساب <span class="req">*</span></label>
+              <input class="input" id="phone" name="phone" type="tel" inputmode="numeric" placeholder="01012345678" maxlength="14" style="direction:ltr;text-align:left;letter-spacing:1px" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="track-btn">اعرض حالة الطلب</button>
+          </form>
+        </div>
+
+        <div class="panel result-card" id="result" style="display:none;margin-top:22px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px">
+            <div>
+              <div class="small muted">رقم الطلب</div>
+              <div style="font-weight:800;letter-spacing:1.5px;direction:ltr" id="r-ref">—</div>
+            </div>
+            <span class="status-chip pending" id="r-status">—</span>
+          </div>
+
+          <div class="queue-badge" id="r-queue" style="display:none">
+            <span class="q-label">استنى دورك</span>
+            <span class="q-value" id="r-position">—</span>
+            <span class="q-sub">ترتيبك في طابور المراجعة</span>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="k">الاسم</span>
+              <span class="v" id="r-name">—</span>
+            </div>
+            <div class="info-item">
+              <span class="k">تاريخ التسجيل</span>
+              <span class="v" id="r-date">—</span>
+            </div>
+            <div class="info-item">
+              <span class="k">المكافأة</span>
+              <span class="v" id="r-reward" style="color:var(--gold)">750 ج.م</span>
+            </div>
+            <div class="info-item">
+              <span class="k">محفظة الاستلام</span>
+              <span class="v" id="r-wallet">—</span>
+            </div>
+          </div>
+
+          <p class="small muted" id="r-note" style="display:none;margin:14px 0 0"></p>
+
+          <ul class="timeline" id="timeline">
+            <li class="done">
+              <span class="dotmark">✓</span>
+              <div class="t-title">تم استلام بياناتك</div>
+              <div class="t-sub">طلبك دخل طابور المراجعة</div>
+            </li>
+            <li>
+              <span class="dotmark">2</span>
+              <div class="t-title">مراجعة البيانات والصور</div>
+              <div class="t-sub">بنتأكد من وضوح الصور ومطابقة البيانات</div>
+            </li>
+            <li>
+              <span class="dotmark">3</span>
+              <div class="t-title">اعتماد التوثيق</div>
+              <div class="t-sub">هنبلغك على واتساب بعد الاعتماد</div>
+            </li>
+            <li>
+              <span class="dotmark">4</span>
+              <div class="t-title">تحويل المكافأة</div>
+              <div class="t-sub">750 ج.م على محفظتك الإلكترونية</div>
+            </li>
+          </ul>
+
+          <a class="btn btn-ghost btn-block" id="r-wa" href="#" target="_blank" rel="noopener" style="margin-top:22px">
+            تواصل مع الدعم على واتساب
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-note" style="border-top:none;margin:0;padding:0">
+        <span>© <span id="year">2026</span> منصة توثيق. جميع الحقوق محفوظة.</span>
+        <a href="/" style="color:var(--mint)">العودة للرئيسية</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/track.js"></script>
+</body>
+</html>

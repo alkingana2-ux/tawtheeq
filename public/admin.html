@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة التحكم — منصة توثيق</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#05080f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232fd3a5'/%3E%3Cpath d='M50 22l20 7v20c0 14-9 24-20 29-11-5-20-15-20-29V29l20-7z' fill='%2304140f'/%3E%3Cpath d='M40 50l7 7 14-15' stroke='%232fd3a5' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body class="admin">
+
+  <!-- ===================== شاشة الدخول ===================== -->
+  <div id="login-view">
+    <div class="login-wrap">
+      <div class="login-card">
+        <a href="/" class="logo" style="margin-bottom:22px">
+          <span class="logo-mark">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5.5-3.5 10-8 11-4.5-1-8-5.5-8-11V5l8-3z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>
+          </span>
+          <span>توثيق<small>لوحة التحكم</small></span>
+        </a>
+
+        <h1>تسجيل الدخول</h1>
+        <p>اللوحة دي مخصصة لفريق المراجعة فقط.</p>
+
+        <div class="alert alert-error" id="login-alert" role="alert"></div>
+
+        <form id="login-form">
+          <div class="field">
+            <label for="password">كلمة السر</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="login-btn">دخول</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== التطبيق ===================== -->
+  <div id="app-view" style="display:none">
+    <header class="admin-topbar">
+      <div class="container">
+        <a href="/" class="logo" style="font-size:1.05rem">
+          <span class="logo-mark" style="width:34px;height:34px;border-radius:10px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5.5-3.5 10-8 11-4.5-1-8-5.5-8-11V5l8-3z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>
+          </span>
+          <span>لوحة التحكم</span>
+        </a>
+
+        <div class="admin-user">
+          <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button">تحديث</button>
+          <button class="btn btn-ghost btn-sm" id="logout-btn" type="button">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" style="padding:26px 0 60px">
+      <div class="stats-grid" id="stats">
+        <div class="stat"><span class="k">إجمالي الطلبات</span><span class="v" id="st-total">0</span></div>
+        <div class="stat gold"><span class="k">استنى دورك</span><span class="v" id="st-pending">0</span></div>
+        <div class="stat mint"><span class="k">تم التوثيق</span><span class="v" id="st-approved">0</span></div>
+        <div class="stat red"><span class="k">مرفوض</span><span class="v" id="st-rejected">0</span></div>
+        <div class="stat"><span class="k">تم التحويل</span><span class="v" id="st-paid">0</span></div>
+        <div class="stat"><span class="k">إجمالي المحوّل (ج.م)</span><span class="v" id="st-paid-total">0</span></div>
+      </div>
+
+      <div class="toolbar">
+        <input class="input grow" id="search" type="search" placeholder="ابحث بالاسم أو الرقم أو رقم الطلب...">
+        <select class="select" id="filter">
+          <option value="">كل الحالات</option>
+          <option value="pending">استنى دورك</option>
+          <option value="approved">تم التوثيق</option>
+          <option value="paid">تم التحويل</option>
+          <option value="rejected">مرفوض</option>
+        </select>
+        <a class="btn btn-ghost btn-sm" href="/api/admin/export.csv">تصدير CSV</a>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>رقم الطلب</th>
+              <th>الاسم</th>
+              <th>الواتساب</th>
+              <th>النوع</th>
+              <th>المحفظة</th>
+              <th>الحالة</th>
+              <th>التاريخ</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty-state" id="empty" style="display:none">مفيش طلبات مطابقة.</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================== مودال التفاصيل ===================== -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 id="modal-title">تفاصيل الطلب</h2>
+        <button class="modal-close" id="modal-close" type="button" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>
