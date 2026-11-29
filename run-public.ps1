@@ -81,9 +81,21 @@ if (-not $url) {
   pause; exit 1
 }
 
+# ---------- 2.5) استنى لحد ما اللينك يشتغل فعلاً ----------
+Write-Step "      بستنى اللينك يشتغل..."
+$ready = $false
+for ($i = 0; $i -lt 45; $i++) {
+  try {
+    $t = Invoke-WebRequest -Uri "$url/api/health" -UseBasicParsing -TimeoutSec 5
+    if ($t.StatusCode -eq 200) { $ready = $true; break }
+  } catch { }
+  Start-Sleep -Milliseconds 1500
+}
+
 Set-Content -Path $linkFile -Value $url -Encoding UTF8
 Set-Clipboard -Value $url
-Write-Step "[3/3] اللينك جاهز ✅"
+if ($ready) { Write-Step "[3/3] اللينك جاهز وشغال ✅" }
+else { Write-Host "[3/3] اللينك اتكوّن بس لسه بياخد وقته — استنى دقيقة وجرّب تاني." -ForegroundColor Yellow }
 
 Write-Host ""
 Write-Host "  ============================================" -ForegroundColor Green
