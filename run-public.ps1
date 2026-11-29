@@ -10,6 +10,27 @@ $cloudflared = Join-Path $root 'tools\cloudflared.exe'
 $logFile     = Join-Path $env:TEMP 'tawtheeq-tunnel.log'
 $linkFile    = Join-Path $root 'public-link.txt'
 
+# اللينك الثابت (Cloudflare Worker بيوصّل للّينك المتغير بتاع النفق)
+# الإعدادات الحساسة (التوكن) في ملف cloudflare.env اللي مش بيتنشر على GitHub
+$publicUrl   = 'https://tawtheeq.alkingana2.workers.dev'
+$cfAccount   = '6e770001103bbc1c20a8c5025bb5d587'
+$cfKvNs      = 'ed5c6e7ad84b41eca7fce37c6f0a3a96'
+$cfToken     = ''
+
+$cfEnv = Join-Path $root 'cloudflare.env'
+if (Test-Path $cfEnv) {
+  foreach ($line in (Get-Content $cfEnv)) {
+    if ($line -match '^\s*([A-Za-z_]+)\s*=\s*(.+?)\s*$') {
+      switch ($matches[1].ToUpper()) {
+        'CF_TOKEN'   { $cfToken   = $matches[2] }
+        'CF_ACCOUNT' { $cfAccount = $matches[2] }
+        'CF_KV_NS'   { $cfKvNs    = $matches[2] }
+        'PUBLIC_URL' { $publicUrl = $matches[2] }
+      }
+    }
+  }
+}
+
 function Write-Step($msg) { Write-Host $msg -ForegroundColor Cyan }
 
 Write-Host ""
@@ -92,22 +113,39 @@ for ($i = 0; $i -lt 45; $i++) {
   Start-Sleep -Milliseconds 1500
 }
 
-Set-Content -Path $linkFile -Value $url -Encoding UTF8
-Set-Clipboard -Value $url
-if ($ready) { Write-Step "[3/3] اللينك جاهز وشغال ✅" }
+# ---------- 2.6) تحديث اللينك الثابت ----------
+$kvOk = $false
+if ($cfToken) {
+  Write-Step "      بحدّث اللينك الثابت..."
+  for ($i = 0; $i -lt 4; $i++) {
+    try {
+      $hdr = @{ Authorization = "Bearer $cfToken" }
+      $kvUri = "https://api.cloudflare.com/client/v4/accounts/$cfAccount/storage/kv/namespaces/$cfKvNs/values/url"
+      Invoke-RestMethod -Uri $kvUri -Headers $hdr -Method Put -Body $url -ContentType 'text/plain' -TimeoutSec 20 | Out-Null
+      $kvOk = $true; break
+    } catch { Start-Sleep -Seconds 2 }
+  }
+} else {
+  Write-Step "      مفيش توكن Cloudflare (cloudflare.env) — هستخدم لينك النفق المؤقت"
+  $publicUrl = $url
+}
+
+Set-Content -Path $linkFile -Value $publicUrl -Encoding UTF8
+Set-Clipboard -Value $publicUrl
+if ($ready -and $kvOk) { Write-Step "[3/3] اللينك الثابت جاهز وشغال ✅" }
 else { Write-Host "[3/3] اللينك اتكوّن بس لسه بياخد وقته — استنى دقيقة وجرّب تاني." -ForegroundColor Yellow }
 
 Write-Host ""
 Write-Host "  ============================================" -ForegroundColor Green
-Write-Host "   الموقع:        $url" -ForegroundColor White
-Write-Host "   لوحة التحكم:   $url/admin" -ForegroundColor White
+Write-Host "   الموقع:        $publicUrl" -ForegroundColor White
+Write-Host "   لوحة التحكم:   $publicUrl/admin" -ForegroundColor White
 Write-Host "   (اللينك اتنسخ — الصقه في واتساب على طول)" -ForegroundColor DarkGray
 Write-Host "  ============================================" -ForegroundColor Green
 Write-Host ""
-Write-Host "  اللينك ده بيفضل شغال طول ما الجهاز صاحي." -ForegroundColor Yellow
+Write-Host "  اللينك ده ثابت ومش بيتغير. بيفضل شغال طول ما الجهاز صاحي." -ForegroundColor Yellow
 Write-Host "  لو عملت Restart للكمبيوتر، شغّل الملف ده تاني." -ForegroundColor Yellow
 Write-Host ""
 
-Start-Process $url
+Start-Process $publicUrl
 Write-Host "  (سيبت الشاشة دي مفتوحة؟ مش لازم — اقفلها عادي)" -ForegroundColor DarkGray
 Start-Sleep -Seconds 6
