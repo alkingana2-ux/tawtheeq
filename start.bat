@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Tawtheeq Launcher
+title Auto Pay Launcher
 cd /d "%~dp0"
 
 where node >nul 2>nul
@@ -19,7 +19,7 @@ if not exist "node_modules" (
 )
 
 echo [*] Starting server...
-start "Tawtheeq Server" /min cmd /c "node server.js"
+start "AutoPay Server" /min cmd /c "node server.js"
 ping -n 4 127.0.0.1 >nul
 
 start "" http://localhost:3000
@@ -28,7 +28,7 @@ echo  [OK] Site:    http://localhost:3000
 echo       Admin:   http://localhost:3000/admin
 echo.
 echo  To stop the server: run stop.bat
-echo  ^(Or close the "Tawtheeq Server" window^)
+echo  ^(Or close the "AutoPay Server" window^)
 echo.
 ping -n 7 127.0.0.1 >nul
 exit

@@ -43,9 +43,9 @@
 
   const STATUS_META = {
     pending: { label: 'استنى دورك', cls: 'pending' },
-    approved: { label: 'تم اعتماد التوثيق', cls: 'approved' },
+    approved: { label: 'تم اعتماد الهوية', cls: 'approved' },
     rejected: { label: 'مرفوض', cls: 'rejected' },
-    paid: { label: 'تم تحويل المكافأة', cls: 'paid' },
+    paid: { label: 'تم تحويل مكافأة الحدث', cls: 'paid' },
   };
 
   const WALLET_LABELS = {
@@ -96,13 +96,13 @@
     if (data.status === 'paid') {
       Array.from(items).forEach((li) => li.classList.add('done'));
       items[3].querySelector('.dotmark').textContent = '✓';
-      lastTitle.textContent = 'تم تحويل المكافأة';
+      lastTitle.textContent = 'تم تحويل مكافأة الحدث';
       lastSub.textContent = `${data.reward || 750} ج.م اتحوّلت على محفظتك`;
     } else if (data.status === 'approved') {
       items[0].classList.add('done');
       items[1].classList.add('done');
       items[2].classList.add('done');
-      lastTitle.textContent = 'تحويل المكافأة';
+      lastTitle.textContent = 'تحويل مكافأة الحدث';
       lastSub.textContent = `جاري تحويل ${data.reward || 750} ج.م على محفظتك خلال 48 ساعة`;
     } else if (data.status === 'rejected') {
       items[0].classList.add('done');
@@ -111,21 +111,21 @@
       items[2].querySelector('.dotmark').textContent = '×';
       items[2].querySelector('.t-title').textContent = 'تم رفض الطلب';
       items[2].querySelector('.t-sub').textContent = 'كلّمنا على واتساب لمعرفة السبب وإعادة التسجيل';
-      items[3].querySelector('.t-title').textContent = 'تحويل المكافأة';
-      items[3].querySelector('.t-sub').textContent = 'بيتم بعد اعتماد التوثيق';
+      items[3].querySelector('.t-title').textContent = 'تحويل مكافأة الحدث';
+      items[3].querySelector('.t-sub').textContent = 'بيتم بعد اعتماد الهوية';
     } else {
       items[0].classList.add('done');
       items[1].querySelector('.dotmark').textContent = '2';
       items[2].querySelector('.dotmark').textContent = '3';
       items[3].querySelector('.dotmark').textContent = '4';
-      items[2].querySelector('.t-title').textContent = 'اعتماد التوثيق';
-      items[2].querySelector('.t-sub').textContent = 'هنبلغك على واتساب بعد الاعتماد';
-      lastTitle.textContent = 'تحويل المكافأة';
+      items[2].querySelector('.t-title').textContent = 'اعتماد الهوية';
+      items[2].querySelector('.t-sub').textContent = 'هنبلغك على واتساب بعد اعتماد هويتك';
+      lastTitle.textContent = 'تحويل مكافأة الحدث';
       lastSub.textContent = `${data.reward || 750} ج.م على محفظتك الإلكترونية`;
     }
 
     const wa = document.getElementById('r-wa');
-    const text = `مرحبًا، بستفسر عن طلب التوثيق رقم ${data.reference}.`;
+    const text = `مرحبًا، بستفسر عن مشاركتي في حدث Auto Pay رقم ${data.reference}.`;
     wa.href = `https://wa.me/${supportNumber}?text=${encodeURIComponent(text)}`;
 
     result.style.display = 'block';
@@ -139,8 +139,8 @@
     const reference = document.getElementById('reference').value.trim().toUpperCase();
     const phone = document.getElementById('phone').value.replace(/\D/g, '');
 
-    if (!/^TW-[A-Z0-9]{6}$/.test(reference)) {
-      showError('رقم الطلب غير صحيح. الشكل الصحيح: TW-XXXXXX');
+    if (!/^(?:AP|TW)-[A-Z0-9]{6}$/.test(reference)) {
+      showError('رقم الطلب غير صحيح. الشكل الصحيح: AP-XXXXXX');
       return;
     }
     if (phone.length < 10) {

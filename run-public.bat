@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Tawtheeq - Start and Get Public Link
+title Auto Pay - Start and Get Public Link
 cd /d "%~dp0"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0run-public.ps1"
 if errorlevel 1 (

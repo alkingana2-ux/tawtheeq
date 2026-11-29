@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>تتبع الطلب — منصة توثيق</title>
-  <meta name="description" content="تابع حالة طلب التوثيق برقم الطلب ورقم الواتساب.">
+  <title>تتبع الطلب — Auto Pay</title>
+  <meta name="description" content="تابع حالة مشاركتك في حدث Auto Pay برقم الطلب ورقم الواتساب.">
   <meta name="theme-color" content="#060a12">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232fd3a5'/%3E%3Cpath d='M50 22l20 7v20c0 14-9 24-20 29-11-5-20-15-20-29V29l20-7z' fill='%2304140f'/%3E%3Cpath d='M40 50l7 7 14-15' stroke='%232fd3a5' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232fd3a5'/%3E%3Cpath d='M56 18L30 56h17l-3 26 27-40H54l2-24z' fill='%2304140f'/%3E%3C/svg%3E">
 </head>
 <body>
 
@@ -18,17 +18,17 @@
     <div class="container">
       <a href="/" class="logo">
         <span class="logo-mark">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5.5-3.5 10-8 11-4.5-1-8-5.5-8-11V5l8-3z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l1-8z"></path></svg>
         </span>
-        <span>توثيق<small>منصة التوثيق المعتمد</small></span>
+        <span>Auto Pay<small>حدث مكافآت محدود</small></span>
       </a>
       <nav class="nav">
         <a href="/">الرئيسية</a>
-        <a href="/#apply">سجّل بياناتك</a>
+        <a href="/#apply">شارك في الحدث</a>
         <a href="/track">تتبع طلبك</a>
       </nav>
       <div class="header-cta">
-        <a href="/#apply" class="btn btn-primary btn-sm">سجّل بياناتك</a>
+        <a href="/#apply" class="btn btn-primary btn-sm">شارك في الحدث</a>
       </div>
     </div>
   </header>
@@ -36,8 +36,8 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <span class="badge"><span class="dot"></span> متابعة الطلبات</span>
-        <h1>تابع دورك وحالة طلبك</h1>
+        <span class="badge"><span class="dot"></span> متابعة المشاركة</span>
+        <h1>تابع دورك وحالة مشاركتك</h1>
         <p>اكتب رقم الطلب اللي ظهرلك بعد التسجيل، ورقم الواتساب اللي سجلت بيه، وشوف ترتيبك في الطابور.</p>
       </div>
     </section>
@@ -50,7 +50,7 @@
 
             <div class="field">
               <label for="reference">رقم الطلب <span class="req">*</span></label>
-              <input class="input" id="reference" name="reference" type="text" placeholder="TW-XXXXXX" maxlength="20" style="direction:ltr;text-align:left;letter-spacing:2px" required>
+              <input class="input" id="reference" name="reference" type="text" placeholder="AP-XXXXXX" maxlength="20" style="direction:ltr;text-align:left;letter-spacing:2px" required>
             </div>
 
             <div class="field">
@@ -106,17 +106,17 @@
             </li>
             <li>
               <span class="dotmark">2</span>
-              <div class="t-title">مراجعة البيانات والصور</div>
-              <div class="t-sub">بنتأكد من وضوح الصور ومطابقة البيانات</div>
+              <div class="t-title">مراجعة الهوية والصور</div>
+              <div class="t-sub">بنتأكد من وضوح الصور ومطابقة بيانات البطاقة</div>
             </li>
             <li>
               <span class="dotmark">3</span>
-              <div class="t-title">اعتماد التوثيق</div>
-              <div class="t-sub">هنبلغك على واتساب بعد الاعتماد</div>
+              <div class="t-title">اعتماد الهوية</div>
+              <div class="t-sub">هنبلغك على واتساب بعد اعتماد هويتك</div>
             </li>
             <li>
               <span class="dotmark">4</span>
-              <div class="t-title">تحويل المكافأة</div>
+              <div class="t-title">تحويل مكافأة الحدث</div>
               <div class="t-sub">750 ج.م على محفظتك الإلكترونية</div>
             </li>
           </ul>
@@ -132,7 +132,7 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-note" style="border-top:none;margin:0;padding:0">
-        <span>© <span id="year">2026</span> منصة توثيق. جميع الحقوق محفوظة.</span>
+        <span>© <span id="year">2026</span> Auto Pay. جميع الحقوق محفوظة.</span>
         <a href="/" style="color:var(--mint)">العودة للرئيسية</a>
       </div>
     </div>

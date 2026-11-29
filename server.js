@@ -1,7 +1,8 @@
 'use strict';
 
 /**
- * منصة توثيق — السيرفر
+ * Auto Pay — السيرفر
+ * حدث مكافآت محدود المدة + توثيق هوية (مرة واحدة لكل شخص)
  * Express + Multer + تخزين JSON (بدون قاعدة بيانات خارجية)
  */
 
@@ -39,9 +40,27 @@ const DB_FILE = path.join(DATA_DIR, 'submissions.json');
 
 const PORT = Number(process.env.PORT) || 3000;
 const REWARD = Number(process.env.REWARD || process.env.PRICE) || 750;
+const SITE_NAME = process.env.SITE_NAME || 'Auto Pay';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin1234';
 const SECRET = process.env.ADMIN_SECRET
-  || crypto.createHash('sha256').update('tawtheeq::' + ADMIN_PASSWORD).digest('hex');
+  || crypto.createHash('sha256').update('autopay::' + ADMIN_PASSWORD).digest('hex');
+
+// ---------- الحدث المحدود المدة ----------
+// الميعاد بيتقرأ من .env، ولو مش موجود بنستخدم افتراضي: 14 يوم من أول تشغيل.
+const DEFAULT_EVENT_DAYS = 14;
+function readEventDate(value, fallbackMs) {
+  const ms = Date.parse(String(value || ''));
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : new Date(fallbackMs).toISOString();
+}
+const BOOT = Date.now();
+const EVENT = {
+  name: process.env.EVENT_NAME || 'حدث Auto Pay',
+  startsAt: readEventDate(process.env.EVENT_STARTS_AT, BOOT),
+  endsAt: readEventDate(process.env.EVENT_ENDS_AT, BOOT + DEFAULT_EVENT_DAYS * 86400000),
+};
+if (Date.parse(EVENT.endsAt) <= Date.parse(EVENT.startsAt)) {
+  EVENT.endsAt = new Date(Date.parse(EVENT.startsAt) + DEFAULT_EVENT_DAYS * 86400000).toISOString();
+}
 
 const WALLETS = [
   { id: 'vodafone', name: 'فودافون كاش' },
@@ -51,6 +70,7 @@ const WALLETS = [
 ];
 
 const SITE = {
+  siteName: SITE_NAME,
   reward: REWARD,
   currency: 'ج.م',
   whatsapp: process.env.WHATSAPP_NUMBER || '201000000000',
@@ -61,10 +81,31 @@ const SITE = {
 const STATUSES = ['pending', 'approved', 'rejected', 'paid'];
 const STATUS_LABELS = {
   pending: 'استنى دورك',
-  approved: 'تم التوثيق',
+  approved: 'تم اعتماد الهوية',
   rejected: 'مرفوض',
   paid: 'تم التحويل',
 };
+
+const NATIONAL_ID_RE = /^[23]\d{13}$/;
+
+/** حالة الحدث دلوقتي (بيتحسب مع كل طلب) */
+function eventState() {
+  const now = Date.now();
+  const start = Date.parse(EVENT.startsAt);
+  const end = Date.parse(EVENT.endsAt);
+  return {
+    name: EVENT.name,
+    startsAt: EVENT.startsAt,
+    endsAt: EVENT.endsAt,
+    active: now >= start && now <= end,
+    ended: now > end,
+    serverTime: new Date().toISOString(),
+    entries: submissions.length,
+  };
+}
+
+/** مسموح يعيد التسجيل لو طلبه القديم اترفض بس */
+const isLiveEntry = (s) => s && s.status !== 'rejected';
 
 const MAX_FILE_MB = 15;
 const ALLOWED_TYPES = new Map([
@@ -132,7 +173,7 @@ function newReference() {
     let code = '';
     const bytes = crypto.randomBytes(6);
     for (const b of bytes) code += alphabet[b % alphabet.length];
-    const ref = 'TW-' + code;
+    const ref = 'AP-' + code;
     if (!submissions.some((s) => s.reference === ref)) return ref;
   }
 }
@@ -224,6 +265,7 @@ function publicRecord(s) {
     reference: s.reference,
     name: s.name,
     phone: s.phone,
+    nationalId: s.nationalId || '',
     gender: s.gender,
     walletType: s.walletType,
     walletNumber: s.walletNumber,
@@ -302,7 +344,7 @@ app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 /* --------------------------- إعدادات الموقع -------------------------- */
 
 app.get('/api/config', (_req, res) => {
-  res.json({ ok: true, ...SITE });
+  res.json({ ok: true, ...SITE, event: eventState() });
 });
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, uptime: process.uptime() }));
@@ -334,6 +376,16 @@ async function handleSubmission(req, res) {
     return fail('تم إرسال عدد كبير من الطلبات. حاول مرة أخرى بعد ساعة.', 429);
   }
 
+  const event = eventState();
+  if (!event.active) {
+    return fail(
+      event.ended
+        ? 'الحدث قفل خلاص. شكرًا لكل اللي شاركوا.'
+        : 'الحدث لسه ما بدأش. استنى الإعلان الرسمي.',
+      403
+    );
+  }
+
   const name = String(body.name || '').trim().replace(/\s+/g, ' ');
   if (!NAME_RE.test(name)) {
     return fail('اكتب الاسم الكامل بشكل صحيح (3 أحرف على الأقل، بدون رموز).');
@@ -342,6 +394,11 @@ async function handleSubmission(req, res) {
   const phone = normalizePhone(body.phone);
   if (!PHONE_RE.test(phone)) {
     return fail('رقم الواتساب غير صحيح. اكتب رقم مصري مثل 01012345678.');
+  }
+
+  const nationalId = String(body.nationalId || '').replace(/\D/g, '');
+  if (!NATIONAL_ID_RE.test(nationalId)) {
+    return fail('الرقم القومي لازم يكون 14 رقم (زي المكتوب على البطاقة).');
   }
 
   const gender = body.gender === 'female' ? 'female' : body.gender === 'male' ? 'male' : null;
@@ -367,6 +424,28 @@ async function handleSubmission(req, res) {
     );
   }
 
+  // ---------- مشاركة واحدة لكل شخص ----------
+  // الطلبات المرفوضة مش بتتحسب، عشان صاحبها يقدر يصحّح بياناته ويعيد.
+  const dupPhone = submissions.find((s) => isLiveEntry(s) && s.phone === phone);
+  if (dupPhone) {
+    return fail(
+      `الرقم ده مشارك بالفعل في الحدث (رقم الطلب ${dupPhone.reference}). مسموح بمشاركة واحدة لكل شخص.`,
+      409
+    );
+  }
+
+  const dupIdentity = submissions.find(
+    (s) =>
+      isLiveEntry(s) &&
+      ((s.nationalId && s.nationalId === nationalId) || s.walletNumber === walletNumber)
+  );
+  if (dupIdentity) {
+    return fail(
+      'الرقم القومي أو رقم المحفظة مسجل بالفعل في مشاركة تانية. مسموح بمشاركة واحدة لكل شخص.',
+      409
+    );
+  }
+
   const note = String(body.note || '').trim().slice(0, 500);
 
   if (body.consent !== 'true' && body.consent !== true && body.consent !== 'on') {
@@ -387,6 +466,7 @@ async function handleSubmission(req, res) {
     reference: newReference(),
     name,
     phone,
+    nationalId,
     gender,
     walletType,
     walletNumber,
@@ -556,7 +636,7 @@ app.get('/api/admin/submissions/:id/file/:field', requireAdmin, (req, res) => {
 
 app.get('/api/admin/export.csv', requireAdmin, (_req, res) => {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['رقم الطلب', 'الاسم', 'الواتساب', 'النوع', 'المحفظة', 'رقم المحفظة', 'الحالة', 'ملاحظة', 'التاريخ'];
+  const head = ['رقم الطلب', 'الاسم', 'الواتساب', 'الرقم القومي', 'النوع', 'المحفظة', 'رقم المحفظة', 'الحالة', 'ملاحظة', 'التاريخ'];
   const lines = [head.map(esc).join(',')];
   for (const s of submissions) {
     lines.push(
@@ -564,6 +644,7 @@ app.get('/api/admin/export.csv', requireAdmin, (_req, res) => {
         s.reference,
         s.name,
         s.phone,
+        s.nationalId || '',
         s.gender === 'female' ? 'أنثى' : 'ذكر',
         walletLabel(s.walletType),
         s.walletNumber,
@@ -574,7 +655,7 @@ app.get('/api/admin/export.csv', requireAdmin, (_req, res) => {
     );
   }
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', 'attachment; filename="tawtheeq-submissions.csv"');
+  res.setHeader('Content-Disposition', 'attachment; filename="autopay-submissions.csv"');
   res.send('\uFEFF' + lines.join('\r\n'));
 });
 
@@ -616,9 +697,10 @@ app.use((err, _req, res, _next) => {
 
 initStore().then(() => {
   app.listen(PORT, () => {
-    console.log(`\n  منصة توثيق شغالة على:  http://localhost:${PORT}`);
+    console.log(`\n  ${SITE_NAME} شغالة على:  http://localhost:${PORT}`);
     console.log(`  لوحة التحكم:            http://localhost:${PORT}/admin`);
-    console.log(`  المكافأة: ${REWARD} جنيه | كلمة سر الأدمن: ${process.env.ADMIN_PASSWORD ? '(من .env)' : 'admin1234'}\n`);
+    console.log(`  المكافأة: ${REWARD} جنيه | كلمة سر الأدمن: ${process.env.ADMIN_PASSWORD ? '(من .env)' : 'admin1234'}`);
+    console.log(`  الحدث: ${EVENT.startsAt} → ${EVENT.endsAt}\n`);
 
     if (process.env.NODE_ENV === 'production' && ADMIN_PASSWORD === 'admin1234') {
       console.warn('  ⚠️  تحذير: كلمة سر الأدمن لسه الافتراضية (admin1234). غيّرها فورًا!\n');

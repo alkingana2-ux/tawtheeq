@@ -1,5 +1,5 @@
 ﻿# ==========================================================
-#  تشغيل منصة توثيق + لينك النت في خطوة واحدة
+#  تشغيل Auto Pay + لينك النت في خطوة واحدة
 #  الاستخدام:  دبل كليك على run-public.bat
 # ==========================================================
 $ErrorActionPreference = 'SilentlyContinue'
@@ -12,7 +12,7 @@ $linkFile    = Join-Path $root 'public-link.txt'
 
 # اللينك الثابت (Cloudflare Worker بيوصّل للّينك المتغير بتاع النفق)
 # الإعدادات الحساسة (التوكن) في ملف cloudflare.env اللي مش بيتنشر على GitHub
-$publicUrl   = 'https://tawtheeq.alkingana2.workers.dev'
+$publicUrl   = 'https://autopay.alkingana2.workers.dev'
 $cfAccount   = '6e770001103bbc1c20a8c5025bb5d587'
 $cfKvNs      = 'ed5c6e7ad84b41eca7fce37c6f0a3a96'
 $cfToken     = ''
@@ -35,7 +35,7 @@ function Write-Step($msg) { Write-Host $msg -ForegroundColor Cyan }
 
 Write-Host ""
 Write-Host "  ============================================" -ForegroundColor DarkCyan
-Write-Host "        منصة توثيق — تشغيل سريع" -ForegroundColor White
+Write-Host "        Auto Pay — تشغيل سريع" -ForegroundColor White
 Write-Host "  ============================================" -ForegroundColor DarkCyan
 Write-Host ""
 

@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Tawtheeq Public Link
+title Auto Pay Public Link
 cd /d "%~dp0"
 
 if not exist "tools\cloudflared.exe" (

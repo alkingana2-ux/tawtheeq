@@ -35,9 +35,9 @@
 
   const STATUS_META = {
     pending: { label: 'استنى دورك', cls: 'pending' },
-    approved: { label: 'تم التوثيق', cls: 'approved' },
+    approved: { label: 'تم اعتماد الهوية', cls: 'approved' },
     rejected: { label: 'مرفوض', cls: 'rejected' },
-    paid: { label: 'تم التحويل', cls: 'paid' },
+    paid: { label: 'تم تحويل مكافأة الحدث', cls: 'paid' },
   };
 
   const WALLET_LABEL = {
@@ -209,6 +209,7 @@
       <div class="detail-grid">
         <div class="detail"><span class="k">الاسم</span><span class="v">${esc(item.name)}</span></div>
         <div class="detail"><span class="k">الواتساب</span><span class="v"><a href="${esc(wa)}" target="_blank" rel="noopener" style="color:var(--mint)">${esc(item.phone)}</a></span></div>
+        <div class="detail"><span class="k">الرقم القومي</span><span class="v" style="direction:ltr;text-align:right">${esc(item.nationalId) || '—'}</span></div>
         <div class="detail"><span class="k">النوع</span><span class="v">${item.gender === 'female' ? 'أنثى' : 'ذكر'}</span></div>
         <div class="detail"><span class="k">المحفظة</span><span class="v">${esc(WALLET_LABEL[item.walletType] || '—')}</span></div>
         <div class="detail"><span class="k">رقم المحفظة</span><span class="v" style="direction:ltr;text-align:right">${esc(item.walletNumber) || '—'}</span></div>
@@ -227,7 +228,7 @@
       </div>
 
       <div class="status-actions">
-        <button class="btn btn-approve" data-status="approved" type="button">✓ اعتماد التوثيق</button>
+        <button class="btn btn-approve" data-status="approved" type="button">✓ اعتماد الهوية</button>
         <button class="btn btn-paid" data-status="paid" type="button">💸 تم تحويل المكافأة</button>
         <button class="btn btn-reject" data-status="rejected" type="button">× رفض الطلب</button>
         <button class="btn btn-ghost btn-sm" data-status="pending" type="button">إرجاع للطابور</button>

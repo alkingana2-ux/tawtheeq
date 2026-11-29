@@ -1,7 +1,7 @@
 'use strict';
 
 /* ==========================================================
-   منصة توثيق — منطق الصفحة الرئيسية
+   Auto Pay — منطق الصفحة الرئيسية
    ========================================================== */
 
 (function () {
@@ -69,9 +69,18 @@
 
   const nameInput = document.getElementById('name');
   const phoneInput = document.getElementById('phone');
+  const nationalIdInput = document.getElementById('nationalId');
 
   const NAME_RE = /^[\u0621-\u064A\u0660-\u0669a-zA-Z\s'.\-]{3,80}$/;
   const PHONE_RE = /^01[0125]\d{8}$/;
+  const NATIONAL_ID_RE = /^[23]\d{13}$/;
+
+  if (nationalIdInput) {
+    nationalIdInput.addEventListener('input', () => {
+      const clean = nationalIdInput.value.replace(/\D/g, '').slice(0, 14);
+      if (clean !== nationalIdInput.value) nationalIdInput.value = clean;
+    });
+  }
 
   function normalizePhone(raw) {
     let d = String(raw || '').replace(/\D/g, '');
@@ -108,6 +117,14 @@
         mark(phoneInput, true);
         showAlert('رقم الواتساب غير صحيح. اكتبه كده: 01012345678');
         phoneInput.focus();
+        return false;
+      }
+
+      const nationalId = nationalIdInput ? nationalIdInput.value.replace(/\D/g, '') : '';
+      if (!NATIONAL_ID_RE.test(nationalId)) {
+        mark(nationalIdInput, true);
+        showAlert('الرقم القومي لازم يكون 14 رقم (زي المكتوب على البطاقة).');
+        if (nationalIdInput) nationalIdInput.focus();
         return false;
       }
 
@@ -321,10 +338,235 @@
       })
     );
     el.addEventListener('drop', (e) => {
+      if (el.dataset.upload === 'photo') {
+        showAlert('الصورة الشخصية لازم تكون سيلفي مباشر من الكاميرا، مش صورة من الجهاز.');
+        return;
+      }
       const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (f) handleFile(el, f);
     });
   });
+
+  /* ------------------------ كاميرا السيلفي ---------------------------- */
+
+  const photoTile = document.querySelector('.upload[data-upload="photo"]');
+  const photoInput = photoTile ? photoTile.querySelector('input[type="file"]') : null;
+  const isTouchMobile = /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(navigator.userAgent);
+
+  const cam = {
+    overlay: document.getElementById('cam-overlay'),
+    stage: document.getElementById('cam-stage'),
+    video: document.getElementById('cam-video'),
+    shot: document.getElementById('cam-shot'),
+    msg: document.getElementById('cam-msg'),
+    hint: document.getElementById('cam-hint'),
+    shoot: document.getElementById('cam-shoot'),
+    retake: document.getElementById('cam-retake'),
+    use: document.getElementById('cam-use'),
+    fallback: document.getElementById('cam-fallback'),
+    close: document.getElementById('cam-close'),
+    stream: null,
+    blob: null,
+    shotUrl: null,
+    token: 0,
+    timer: null,
+  };
+
+  function camSupported() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext;
+  }
+
+  function stopStream() {
+    if (cam.stream) {
+      cam.stream.getTracks().forEach((t) => t.stop());
+      cam.stream = null;
+    }
+    if (cam.video) cam.video.srcObject = null;
+  }
+
+  function clearCamTimer() {
+    if (cam.timer) {
+      clearTimeout(cam.timer);
+      cam.timer = null;
+    }
+  }
+
+  function clearShot() {
+    if (cam.shotUrl) {
+      URL.revokeObjectURL(cam.shotUrl);
+      cam.shotUrl = null;
+    }
+    if (cam.shot) {
+      cam.shot.hidden = true;
+      cam.shot.removeAttribute('src');
+    }
+    if (cam.stage) cam.stage.classList.remove('done');
+  }
+
+  function camError(text) {
+    clearCamTimer();
+    stopStream();
+    if (cam.msg) {
+      cam.msg.hidden = false;
+      cam.msg.textContent = text;
+    }
+    if (cam.video) cam.video.hidden = true;
+    if (cam.shoot) cam.shoot.hidden = true;
+    if (cam.retake) cam.retake.hidden = true;
+    if (cam.use) cam.use.hidden = true;
+    if (cam.fallback) cam.fallback.hidden = false;
+    if (cam.hint) cam.hint.textContent = 'تقدر ترفع صورة سيلفي من جهازك بدل الكاميرا.';
+  }
+
+  async function openCamera() {
+    if (!cam.overlay) return;
+
+    cam.blob = null;
+    clearShot();
+    if (cam.msg) cam.msg.hidden = true;
+    if (cam.video) cam.video.hidden = false;
+    if (cam.shoot) {
+      cam.shoot.hidden = false;
+      cam.shoot.disabled = true;
+      cam.shoot.textContent = 'التقط';
+    }
+    if (cam.retake) cam.retake.hidden = true;
+    if (cam.use) cam.use.hidden = true;
+    if (cam.fallback) cam.fallback.hidden = false;
+    if (cam.hint) cam.hint.textContent = 'خلّي وشك واضح جوه الإطار، واستنى ثانية لحد ما الكاميرا تشتغل.';
+
+    cam.overlay.classList.add('show');
+    cam.overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    if (!camSupported()) {
+      camError('المتصفح مش سامح بفتح الكاميرا. لازم الموقع يفتح بـ HTTPS، وبعدها وافق على إذن الكاميرا.');
+      return;
+    }
+
+    try {
+      cam.token = (cam.token || 0) + 1;
+      const myToken = cam.token;
+
+      cam.stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1600 } },
+      });
+
+      if (myToken !== cam.token) {
+        // المستخدم قفل النافذة قبل ما الكاميرا تفتح
+        cam.stream.getTracks().forEach((t) => t.stop());
+        cam.stream = null;
+        return;
+      }
+
+      clearCamTimer();
+      cam.video.srcObject = cam.stream;
+      try {
+        await cam.video.play();
+      } catch {
+        /* ignore */
+      }
+      cam.shoot.disabled = false;
+    } catch (err) {
+      let text = 'مقدرناش نفتح الكاميرا. اتأكد إنك سامح للموقع بالكاميرا وجرّب تاني.';
+      if (err && err.name === 'NotAllowedError') {
+        text = 'انت رفضت إذن الكاميرا. اسمح للموقع بالكاميرا من إعدادات المتصفح (أيقونة القفل جنب الرابط) وجرّب تاني.';
+      } else if (err && err.name === 'NotFoundError') {
+        text = 'مفيش كاميرا متاحة على الجهاز ده.';
+      }
+      camError(text);
+    }
+  }
+
+  function closeCamera() {
+    cam.token = (cam.token || 0) + 1;
+    clearCamTimer();
+    stopStream();
+    clearShot();
+    cam.blob = null;
+    if (cam.overlay) {
+      cam.overlay.classList.remove('show');
+      cam.overlay.setAttribute('aria-hidden', 'true');
+    }
+    document.body.style.overflow = '';
+  }
+
+  function captureSelfie() {
+    const video = cam.video;
+    if (!video || !video.videoWidth) return;
+
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const side = Math.min(vw, vh);
+    const out = Math.min(side, 1280);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = out;
+    canvas.height = out;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    // نفس اتجاه المعاينة (مرآة) عشان الصورة تبان زي ما شفتها
+    ctx.translate(out, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, out, out);
+
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          camError('مقدرناش نجهّز الصورة. جرّب تاني.');
+          return;
+        }
+        cam.blob = blob;
+        clearShot();
+        cam.shotUrl = URL.createObjectURL(blob);
+        cam.shot.src = cam.shotUrl;
+        cam.shot.hidden = false;
+        cam.stage.classList.add('done');
+        stopStream();
+        if (cam.shoot) cam.shoot.hidden = true;
+        if (cam.retake) cam.retake.hidden = false;
+        if (cam.use) cam.use.hidden = false;
+        if (cam.hint) cam.hint.textContent = 'لو الصورة مش واضحة، اضغط «إعادة التصوير».';
+      },
+      'image/jpeg',
+      0.92
+    );
+  }
+
+  function useSelfie() {
+    if (!cam.blob || !photoTile) return;
+    setUpload(photoTile, 'الصورة الشخصية (سيلفي)', cam.blob, 'selfie.jpg');
+    hideAlert();
+    closeCamera();
+  }
+
+  if (photoInput) {
+    photoInput.addEventListener('click', (e) => {
+      if (isTouchMobile) return; // على الموبايل بيفتح كاميرا الموبايل مباشرة
+      e.preventDefault();
+      openCamera();
+    });
+  }
+
+  if (cam.overlay) {
+    if (cam.shoot) cam.shoot.addEventListener('click', captureSelfie);
+    if (cam.retake) cam.retake.addEventListener('click', () => openCamera());
+    if (cam.use) cam.use.addEventListener('click', useSelfie);
+    if (cam.close) cam.close.addEventListener('click', closeCamera);
+    if (cam.fallback) {
+      cam.fallback.addEventListener('click', () => {
+        closeCamera();
+        if (photoInput) photoInput.click();
+      });
+    }
+    cam.overlay.addEventListener('click', (e) => {
+      if (e.target === cam.overlay) closeCamera();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && cam.overlay.classList.contains('show')) closeCamera();
+    });
+  }
 
   /* --------------------------- إرسال الطلب ---------------------------- */
 
@@ -342,6 +584,7 @@
     const data = new FormData();
     data.append('name', nameInput.value.trim().replace(/\s+/g, ' '));
     data.append('phone', normalizePhone(phoneInput.value));
+    data.append('nationalId', (nationalIdInput ? nationalIdInput.value : '').replace(/\D/g, ''));
     data.append('gender', form.querySelector('input[name="gender"]:checked').value);
     data.append('walletType', form.querySelector('input[name="walletType"]:checked').value);
     data.append('walletNumber', document.getElementById('walletNumber').value.trim());
@@ -400,7 +643,7 @@
     if (posEl) posEl.textContent = res.position ? '#' + res.position : '—';
 
     const wa = document.getElementById('wa-link');
-    const text = `مرحبًا، أنا سجلت طلب توثيق رقم ${res.reference} وترتيبي في الدور ${res.position || '-'}.`;
+    const text = `مرحبًا، أنا سجلت مشاركة في حدث Auto Pay رقم ${res.reference} وترتيبي ${res.position || '-'}.`;
     wa.href = `https://wa.me/${res.whatsapp}?text=${encodeURIComponent(text)}`;
 
     overlay.classList.add('show');
