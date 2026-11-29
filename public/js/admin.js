@@ -37,7 +37,7 @@
     pending: { label: 'استنى دورك', cls: 'pending' },
     approved: { label: 'تم اعتماد الهوية', cls: 'approved' },
     rejected: { label: 'مرفوض', cls: 'rejected' },
-    paid: { label: 'تم تحويل مكافأة الحدث', cls: 'paid' },
+    paid: { label: 'تم تحويل مكافأة الانطلاق', cls: 'paid' },
   };
 
   const WALLET_LABEL = {

@@ -39,7 +39,7 @@
       closedEl.hidden = false;
       const strong = closedEl.querySelector('strong');
       const span = closedEl.querySelector('span');
-      if (strong) strong.textContent = isEnded ? 'الحدث قفل خلاص.' : 'الحدث لسه ما بدأش.';
+      if (strong) strong.textContent = isEnded ? 'حدث الانطلاق قفل خلاص.' : 'حدث الانطلاق لسه ما بدأش.';
       if (span) {
         span.textContent = isEnded
           ? 'شكرًا لكل اللي شاركوا — تابعنا على واتساب عشان تعرف موعد الحدث الجاي.'
@@ -49,7 +49,7 @@
 
     if (liveEl) {
       liveEl.classList.add('off');
-      liveEl.innerHTML = '<i></i> ' + (isEnded ? 'الحدث قفل خلاص' : 'الحدث لسه ما بدأش');
+      liveEl.innerHTML = '<i></i> ' + (isEnded ? 'حدث الانطلاق قفل خلاص' : 'حدث الانطلاق لسه ما بدأش');
     }
 
     const form = document.getElementById('apply-form');
@@ -62,7 +62,7 @@
     const cta = document.getElementById('event-cta');
     if (cta) {
       cta.removeAttribute('href');
-      cta.textContent = isEnded ? 'الحدث قفل' : 'قريبًا';
+      cta.textContent = isEnded ? 'حدث الانطلاق قفل' : 'قريبًا';
       cta.style.opacity = '0.6';
       cta.style.pointerEvents = 'none';
     }
@@ -112,7 +112,7 @@
       }
 
       document.querySelectorAll('[data-event-name]').forEach((el) => {
-        el.textContent = ev.name || 'حدث Auto Pay';
+        el.textContent = ev.name || 'حدث انطلاق Auto Pay';
       });
 
       if (!ev.active) {

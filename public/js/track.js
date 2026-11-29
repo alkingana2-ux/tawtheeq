@@ -45,7 +45,7 @@
     pending: { label: 'استنى دورك', cls: 'pending' },
     approved: { label: 'تم اعتماد الهوية', cls: 'approved' },
     rejected: { label: 'مرفوض', cls: 'rejected' },
-    paid: { label: 'تم تحويل مكافأة الحدث', cls: 'paid' },
+    paid: { label: 'تم تحويل مكافأة الانطلاق', cls: 'paid' },
   };
 
   const WALLET_LABELS = {
@@ -96,13 +96,13 @@
     if (data.status === 'paid') {
       Array.from(items).forEach((li) => li.classList.add('done'));
       items[3].querySelector('.dotmark').textContent = '✓';
-      lastTitle.textContent = 'تم تحويل مكافأة الحدث';
+      lastTitle.textContent = 'تم تحويل مكافأة الانطلاق';
       lastSub.textContent = `${data.reward || 750} ج.م اتحوّلت على محفظتك`;
     } else if (data.status === 'approved') {
       items[0].classList.add('done');
       items[1].classList.add('done');
       items[2].classList.add('done');
-      lastTitle.textContent = 'تحويل مكافأة الحدث';
+      lastTitle.textContent = 'تحويل مكافأة الانطلاق';
       lastSub.textContent = `جاري تحويل ${data.reward || 750} ج.م على محفظتك خلال 48 ساعة`;
     } else if (data.status === 'rejected') {
       items[0].classList.add('done');
@@ -111,7 +111,7 @@
       items[2].querySelector('.dotmark').textContent = '×';
       items[2].querySelector('.t-title').textContent = 'تم رفض الطلب';
       items[2].querySelector('.t-sub').textContent = 'كلّمنا على واتساب لمعرفة السبب وإعادة التسجيل';
-      items[3].querySelector('.t-title').textContent = 'تحويل مكافأة الحدث';
+      items[3].querySelector('.t-title').textContent = 'تحويل مكافأة الانطلاق';
       items[3].querySelector('.t-sub').textContent = 'بيتم بعد اعتماد الهوية';
     } else {
       items[0].classList.add('done');
@@ -120,7 +120,7 @@
       items[3].querySelector('.dotmark').textContent = '4';
       items[2].querySelector('.t-title').textContent = 'اعتماد الهوية';
       items[2].querySelector('.t-sub').textContent = 'هنبلغك على واتساب بعد اعتماد هويتك';
-      lastTitle.textContent = 'تحويل مكافأة الحدث';
+      lastTitle.textContent = 'تحويل مكافأة الانطلاق';
       lastSub.textContent = `${data.reward || 750} ج.م على محفظتك الإلكترونية`;
     }
 

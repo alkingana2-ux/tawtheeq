@@ -2,7 +2,7 @@
   "name": "tawtheeq-platform",
   "version": "1.0.0",
   "private": true,
-  "description": "Auto Pay — حدث مكافآت محدود المدة مع توثيق هوية (مرة واحدة لكل شخص) بواجهة عربية وسيرفر Node",
+  "description": "Auto Pay — حدث انطلاق محدود المدة مع توثيق هوية (مرة واحدة لكل شخص) بواجهة عربية وسيرفر Node",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

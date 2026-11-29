@@ -54,7 +54,7 @@ function readEventDate(value, fallbackMs) {
 }
 const BOOT = Date.now();
 const EVENT = {
-  name: process.env.EVENT_NAME || 'حدث Auto Pay',
+  name: process.env.EVENT_NAME || 'حدث انطلاق Auto Pay',
   startsAt: readEventDate(process.env.EVENT_STARTS_AT, BOOT),
   endsAt: readEventDate(process.env.EVENT_ENDS_AT, BOOT + DEFAULT_EVENT_DAYS * 86400000),
 };
