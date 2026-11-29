@@ -86,8 +86,6 @@ const STATUS_LABELS = {
   paid: 'تم التحويل',
 };
 
-const NATIONAL_ID_RE = /^[23]\d{13}$/;
-
 /** حالة الحدث دلوقتي (بيتحسب مع كل طلب) */
 function eventState() {
   const now = Date.now();
@@ -265,7 +263,6 @@ function publicRecord(s) {
     reference: s.reference,
     name: s.name,
     phone: s.phone,
-    nationalId: s.nationalId || '',
     gender: s.gender,
     walletType: s.walletType,
     walletNumber: s.walletNumber,
@@ -396,11 +393,6 @@ async function handleSubmission(req, res) {
     return fail('رقم الواتساب غير صحيح. اكتب رقم مصري مثل 01012345678.');
   }
 
-  const nationalId = String(body.nationalId || '').replace(/\D/g, '');
-  if (!NATIONAL_ID_RE.test(nationalId)) {
-    return fail('الرقم القومي لازم يكون 14 رقم (زي المكتوب على البطاقة).');
-  }
-
   const gender = body.gender === 'female' ? 'female' : body.gender === 'male' ? 'male' : null;
   if (!gender) return fail('اختر النوع (ذكر / أنثى).');
 
@@ -434,14 +426,10 @@ async function handleSubmission(req, res) {
     );
   }
 
-  const dupIdentity = submissions.find(
-    (s) =>
-      isLiveEntry(s) &&
-      ((s.nationalId && s.nationalId === nationalId) || s.walletNumber === walletNumber)
-  );
-  if (dupIdentity) {
+  const dupWallet = submissions.find((s) => isLiveEntry(s) && s.walletNumber === walletNumber);
+  if (dupWallet) {
     return fail(
-      'الرقم القومي أو رقم المحفظة مسجل بالفعل في مشاركة تانية. مسموح بمشاركة واحدة لكل شخص.',
+      'رقم المحفظة ده مسجل بالفعل في مشاركة تانية. مسموح بمشاركة واحدة لكل شخص.',
       409
     );
   }
@@ -466,7 +454,6 @@ async function handleSubmission(req, res) {
     reference: newReference(),
     name,
     phone,
-    nationalId,
     gender,
     walletType,
     walletNumber,
@@ -636,7 +623,7 @@ app.get('/api/admin/submissions/:id/file/:field', requireAdmin, (req, res) => {
 
 app.get('/api/admin/export.csv', requireAdmin, (_req, res) => {
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const head = ['رقم الطلب', 'الاسم', 'الواتساب', 'الرقم القومي', 'النوع', 'المحفظة', 'رقم المحفظة', 'الحالة', 'ملاحظة', 'التاريخ'];
+  const head = ['رقم الطلب', 'الاسم', 'الواتساب', 'النوع', 'المحفظة', 'رقم المحفظة', 'الحالة', 'ملاحظة', 'التاريخ'];
   const lines = [head.map(esc).join(',')];
   for (const s of submissions) {
     lines.push(
@@ -644,7 +631,6 @@ app.get('/api/admin/export.csv', requireAdmin, (_req, res) => {
         s.reference,
         s.name,
         s.phone,
-        s.nationalId || '',
         s.gender === 'female' ? 'أنثى' : 'ذكر',
         walletLabel(s.walletType),
         s.walletNumber,

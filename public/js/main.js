@@ -69,18 +69,9 @@
 
   const nameInput = document.getElementById('name');
   const phoneInput = document.getElementById('phone');
-  const nationalIdInput = document.getElementById('nationalId');
 
   const NAME_RE = /^[\u0621-\u064A\u0660-\u0669a-zA-Z\s'.\-]{3,80}$/;
   const PHONE_RE = /^01[0125]\d{8}$/;
-  const NATIONAL_ID_RE = /^[23]\d{13}$/;
-
-  if (nationalIdInput) {
-    nationalIdInput.addEventListener('input', () => {
-      const clean = nationalIdInput.value.replace(/\D/g, '').slice(0, 14);
-      if (clean !== nationalIdInput.value) nationalIdInput.value = clean;
-    });
-  }
 
   function normalizePhone(raw) {
     let d = String(raw || '').replace(/\D/g, '');
@@ -117,14 +108,6 @@
         mark(phoneInput, true);
         showAlert('رقم الواتساب غير صحيح. اكتبه كده: 01012345678');
         phoneInput.focus();
-        return false;
-      }
-
-      const nationalId = nationalIdInput ? nationalIdInput.value.replace(/\D/g, '') : '';
-      if (!NATIONAL_ID_RE.test(nationalId)) {
-        mark(nationalIdInput, true);
-        showAlert('الرقم القومي لازم يكون 14 رقم (زي المكتوب على البطاقة).');
-        if (nationalIdInput) nationalIdInput.focus();
         return false;
       }
 
@@ -584,7 +567,6 @@
     const data = new FormData();
     data.append('name', nameInput.value.trim().replace(/\s+/g, ' '));
     data.append('phone', normalizePhone(phoneInput.value));
-    data.append('nationalId', (nationalIdInput ? nationalIdInput.value : '').replace(/\D/g, ''));
     data.append('gender', form.querySelector('input[name="gender"]:checked').value);
     data.append('walletType', form.querySelector('input[name="walletType"]:checked').value);
     data.append('walletNumber', document.getElementById('walletNumber').value.trim());

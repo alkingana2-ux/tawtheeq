@@ -209,7 +209,6 @@
       <div class="detail-grid">
         <div class="detail"><span class="k">الاسم</span><span class="v">${esc(item.name)}</span></div>
         <div class="detail"><span class="k">الواتساب</span><span class="v"><a href="${esc(wa)}" target="_blank" rel="noopener" style="color:var(--mint)">${esc(item.phone)}</a></span></div>
-        <div class="detail"><span class="k">الرقم القومي</span><span class="v" style="direction:ltr;text-align:right">${esc(item.nationalId) || '—'}</span></div>
         <div class="detail"><span class="k">النوع</span><span class="v">${item.gender === 'female' ? 'أنثى' : 'ذكر'}</span></div>
         <div class="detail"><span class="k">المحفظة</span><span class="v">${esc(WALLET_LABEL[item.walletType] || '—')}</span></div>
         <div class="detail"><span class="k">رقم المحفظة</span><span class="v" style="direction:ltr;text-align:right">${esc(item.walletNumber) || '—'}</span></div>
